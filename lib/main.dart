@@ -32,11 +32,11 @@ class EventHubApp extends StatelessWidget {
       ),
       initialRoute: AppRoutes.splash,
       routes: {
-        AppRoutes.splash: (context) => const SplashScreen(),
-        AppRoutes.login: (context) => const LoginScreen(),
-        AppRoutes.register: (context) => const RegisterScreen(),
-        AppRoutes.home: (context) => const HomeScreen(),
-      },
-    );
-  }
+  AppRoutes.splash: (context) => const SplashScreen(),
+  AppRoutes.login: (context) => const LoginScreen(),
+  AppRoutes.register: (context) => const RegisterScreen(),
+  AppRoutes.home: (context) => const HomeScreen(),
+},
+);
+}
 }
