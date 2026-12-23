@@ -1,3 +1,4 @@
+import '../events/my_events_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
@@ -47,6 +48,13 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
+          if (_user?.role == 'Student')
+            IconButton(
+              icon: const Icon(Icons.event_available),
+              tooltip: 'My Events',
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const MyEventsScreen())),
+            ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
