@@ -39,7 +39,7 @@ class HomeScreen extends StatelessWidget {
             ),
             SizedBox(height: 10),
             Text(
-              "Day 1 UI Setup Complete ✅",
+              "Welcome to EventHub! Explore upcoming events",
               style: TextStyle(fontSize: 16, color: AppColors.grey),
             ),
           ],
