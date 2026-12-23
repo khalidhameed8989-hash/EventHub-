@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../services/auth_service.dart';
 import '../../constants/app_colors.dart';
 import '../../utils/routes.dart';
 import '../../widgets/custom_button.dart';
@@ -23,10 +25,22 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _login() {
-    if (_formKey.currentState!.validate()) {
-      // Temporary: Go to Home (Firebase will be added later)
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
+  bool _loading = false;
+
+  Future<void> _login() async {
+    if (_loading || !_formKey.currentState!.validate()) return;
+    setState(() => _loading = true);
+    try {
+      await AuthService()
+          .login(_emailController.text.trim(), _passwordController.text);
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      final message = e is FirebaseAuthException ? e.message ?? e.code : '$e';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -131,6 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     CustomButton(
                       text: "Login",
                       onPressed: _login,
+                      isLoading: _loading,
                     ),
                     const SizedBox(height: 24),
 

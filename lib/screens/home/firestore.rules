@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    match /users/{uid} {
+      allow read, create: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /events/{eventId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && profile().role == 'Organizer'
+        && request.resource.data.organizerId == request.auth.uid;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount'])
+        && request.resource.data.registeredCount == resource.data.registeredCount + 1
+        && request.resource.data.registeredCount <= resource.data.capacity
+        && !exists(/databases/$(database)/documents/registrations/$(eventId + '_' + request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/registrations/$(eventId + '_' + request.auth.uid));
+    }
+
+    match /registrations/{regId} {
+      allow get: if signedIn() && regId.matches('.*_' + request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && regId == request.resource.data.eventId + '_' + request.auth.uid
+        && getAfter(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.registeredCount
+           == get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.registeredCount + 1;
+    }
+  }
+}

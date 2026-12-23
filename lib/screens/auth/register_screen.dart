@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../services/auth_service.dart';
 import '../../constants/app_colors.dart';
 import '../../utils/routes.dart';
 import '../../widgets/custom_button.dart';
@@ -29,10 +31,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _register() {
-    if (_formKey.currentState!.validate()) {
-      // Temporary: Go to Home
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
+  bool _loading = false;
+
+  Future<void> _register() async {
+    if (_loading || !_formKey.currentState!.validate()) return;
+    setState(() => _loading = true);
+    try {
+      await AuthService().register(
+          _nameController.text.trim(),
+          _emailController.text.trim(),
+          _passwordController.text,
+          _selectedRole);
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      final message = e is FirebaseAuthException ? e.message ?? e.code : '$e';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -68,7 +85,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 style: TextStyle(fontSize: 15, color: AppColors.grey),
               ),
               const SizedBox(height: 30),
-
               Form(
                 key: _formKey,
                 child: Column(
@@ -132,8 +148,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         fillColor: Colors.white,
                       ),
                       items: const [
-                        DropdownMenuItem(value: "Student", child: Text("Student")),
-                        DropdownMenuItem(value: "Organizer", child: Text("Organizer")),
+                        DropdownMenuItem(
+                            value: "Student", child: Text("Student")),
+                        DropdownMenuItem(
+                            value: "Organizer", child: Text("Organizer")),
                       ],
                       onChanged: (value) {
                         setState(() {
@@ -213,6 +231,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     CustomButton(
                       text: "Register",
                       onPressed: _register,
+                      isLoading: _loading,
                     ),
                     const SizedBox(height: 20),
 

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../utils/routes.dart';
@@ -13,8 +14,11 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
-      Navigator.pushReplacementNamed(context, AppRoutes.login);
+    Future.delayed(const Duration(seconds: 2), () async {
+      final user = await FirebaseAuth.instance.authStateChanges().first;
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(
+          context, user == null ? AppRoutes.login : AppRoutes.home);
     });
   }
 
